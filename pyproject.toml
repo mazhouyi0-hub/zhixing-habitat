@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zhixing-habitat"
+version = "0.1.0"
+description = "Local memory and evidence-gated adaptation for agents, with replay and rollback."
+authors = [{name = "ZhiXing Habitat contributors"}]
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["agents", "memory", "evaluation", "local-first", "MCP"]
+
+[project.urls]
+Homepage = "https://github.com/mazhouyi0-hub/zhixing-habitat"
+Issues = "https://github.com/mazhouyi0-hub/zhixing-habitat/issues"
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
+
+[project.scripts]
+zhixing = "zhixing_habitat.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+zhixing_habitat = ["assets/*"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","UP","B"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
