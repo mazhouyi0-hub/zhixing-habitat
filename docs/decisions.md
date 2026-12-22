@@ -10,6 +10,8 @@ Set `profile` to a different opaque identifier when changing models, tools, eval
 
 ## Retrieval
 
+Focused retrieval is an explicit, advisory selection path. It uses the same live-card eligibility check as keyword retrieval. It does not fit lexical rules, count menu choices as task outcomes or bypass the guide gate. The active agent must decide relevance. See [the protocol](integration.md#focused-recall). This release supports exclusive UTC date expiry and optional source digests. It does not parse arbitrary document metadata, infer undocumented corrections, or schedule future facts. Review and publish a card only when it is valid.
+
 The base retriever normalizes text, uses words and Han/kana bigrams, and weights title and tags over body. It favors matched cautions and omits whole cards that would exceed the limit. It is lexical, not a general semantic search engine. Cards are advisory context, never the only location for mandatory safety rules.
 
 * Default replay uses up to three cards and a 900-character compact JSON **card array**. Metadata, client serialization, wrapper text and tokenization are outside that budget. A custom limit or budget uses the baseline to avoid borrowing evidence from another setting.

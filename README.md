@@ -1,5 +1,9 @@
 # ZhiXing Habitat · 知行
 
+**v0.2.0 · Experimental** · [Release & downloads](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/tag/v0.2.0) · [Evidence and limitations](docs/evaluation.md#spoken-questions)
+
+**Does a new chat remember everything?** No. A compatible agent in the same initialized project can look up current, curated records. It does not receive the full conversation, unrecorded decisions or automatic permission to act. The host must load the skill or explicitly use the CLI or MCP tools.
+
 **Local agents should be able to learn a better way to work, show the evidence, and change their minds.**
 
 [中文说明](README.zh-CN.md) · [Run a replay](#try-it) · [Agent integration](docs/integration.md) · [Evidence rules](docs/decisions.md) · [Trust boundaries](SECURITY.md)
@@ -10,6 +14,21 @@ It runs offline. The core uses only the Python standard library. Learning change
 
 ![Replaying a local decision and its reversal](docs/replay.png)
 
+## New in 0.2 · read one thing at a time
+
+Start with current cautions, show the agent only a small page of titles, then fetch the one record it actually needs. Match both the **subject** and the **decision**. A question about saving on travel should not retrieve an old computing-cost experiment. If nothing fits, use current sources or abstain.
+
+```sh
+zhixing recall "@brief"
+zhixing recall "@topics"
+# Replace the placeholder with a ref from this project's response
+zhixing recall "@read:<ref-from-this-project>"
+```
+
+Use these inside an initialized directory. Each command can run in a new process. [Setup and a complete example](docs/integration.md#focused-recall) · [Installable skill ZIP](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.2.0/zhixing-habitat-skill.zip)
+
+In a controlled Mandarin exercise, an independent agent selected the right topic for **237 of 238** relevant prompts and declined all **127** unrelated prompts. Raw keyword search alone got 96 and 81 respectively. This compares different workflows on seven topics, not two autonomous search engines. The 365 prompts were synthetic. Your own model, labels, language and domain can change the result.
+
 ## Try it
 
 Use Python 3.11+ in a fresh virtual environment. After cloning or unpacking the repository:
@@ -19,12 +38,12 @@ python -m pip install .
 zhixing demo --html replay.html
 ```
 
-Open the new file in a browser, or run `zhixing demo --json`. The demo uses a temporary workspace and **synthetic** observations. It checks two separate reversals.
+Open the new file in a browser, or run `zhixing demo --json`. The demo uses a temporary workspace and **synthetic** observations. It checks selective reads, changed references, an opt-out and two separate reversals. The title choice in this demo is scripted, not a language test.
 
 * A new client learns that “firefly” means a render checklist. A verified question about insects reveals a false match. The rule rolls back.
 * A shorter workflow passes three paired comparisons. The fourth skips an audio check. The original workflow returns, even though that fourth run used the fewest simulated tokens.
 
-**Prefer one file?** Download [habitat.pyz](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.1.0/habitat.pyz). From its folder, run `python -I habitat.pyz demo --html replay.html`. To try the tutorial without cloning, create an empty folder called `studio` alongside the download and run:
+**Prefer one file?** Download [habitat.pyz](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.2.0/habitat.pyz). From its folder, run `python -I habitat.pyz demo --html replay.html`. To try the tutorial without cloning, create an empty folder called `studio` alongside the download and run:
 
 ```sh
 python -I habitat.pyz --project studio init --auto --example

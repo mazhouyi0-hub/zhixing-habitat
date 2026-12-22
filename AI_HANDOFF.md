@@ -1,4 +1,6 @@
-# Agent handoff · v0.1.0
+# Agent handoff · v0.2.0 experimental
+
+Use the [focused recall workflow](docs/integration.md#focused-recall). A fresh chat can query current, curated evidence only if its client actually connects to the same project. Never assume that history, authority or approval travels with a reference. The client, not Habitat, interprets natural-language intent.
 
 Goal: make a local agent's decisions measurable and reversible across clients sharing a trusted project.
 
@@ -9,7 +11,7 @@ Goal: make a local agent's decisions measurable and reversible across clients sh
 
 ## Code map
 
-- `store.py` owns SQLite, identity, file checks and transactions. `catalog.py` owns card revisions and the feedback queue. `notes.py` parses a reviewed note block.
+- `store.py` owns SQLite, identity, file checks and transactions. `catalog.py` owns card revisions and the feedback queue. `notes.py` parses a reviewed note block. `focus.py` handles opt-outs, caution pages, titles and selective reads. Keep guide text out of these responses.
 - `retrieval.py` and `learning.py` implement lexical matching and policy selection. `accelerator.py` changes only how matches are computed.
 - `paired.py` judges comparable outcomes. `habitat.py` is the public facade and handles guide selection.
 - `cli.py` exposes operator commands. `mcp_server.py` deliberately has fewer powers. `demo.py`, `report.py` and `assets/` provide a reproducible demonstration.

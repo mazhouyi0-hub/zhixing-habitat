@@ -73,7 +73,10 @@ def parser():
     ret.add_argument("key")
     ret.add_argument("--if-rev", type=int, required=True)
     r = command("recall", "Retrieve short, advisory, project-local context.")
-    r.add_argument("query")
+    r.add_argument(
+        "query",
+        help="keywords, @brief for cautions, @topics for titles, or a returned @read: reference",
+    )
     r.add_argument("--limit", type=int, default=3)
     r.add_argument("--budget", type=int, default=900)
     command(

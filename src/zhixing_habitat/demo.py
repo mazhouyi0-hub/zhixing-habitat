@@ -59,6 +59,60 @@ def _keys(h, query):
     return [r["key"] for r in h.recall(query)["cards"]]
 
 
+def _focus_replay(root):
+    """The caller picks a title explicitly. There is no hidden language model."""
+    from .store import HabitatError
+
+    project = root / "second-studio"
+    project.mkdir()
+    Habitat.init(project)
+    with Habitat(project) as owner:
+        owner.put(
+            "receipt",
+            "Resume a job",
+            "Check the receipt before retrying.",
+            tags=["续办"],
+            source="Studio handbook",
+        )
+        owner.put("colors", "Color reference", "Use the latest palette.", source="Studio handbook")
+        owner.put(
+            "limit",
+            "Delivery approval",
+            "Ask the authorized owner before publishing.",
+            kind="caution",
+            source="Studio handbook",
+        )
+    with Habitat(project) as fresh:
+        brief = fresh.recall("@brief")
+        menu = fresh.recall("@topics")
+        # Deterministic demonstration of the transport, not a language benchmark.
+        chosen = next(item for item in menu["topics"] if "续办" in item.get("tags", []))
+        reply = fresh.recall(chosen["ref"])
+        refusal = fresh.recall("请勿读取记忆，续办")
+        fresh.put(
+            "receipt",
+            "Resume a job",
+            "Verify the new receipt.",
+            source="Studio handbook",
+            tags=["续办"],
+            if_rev=1,
+        )
+        try:
+            fresh.recall(chosen["ref"])
+        except HabitatError:
+            invalidated = True
+        else:
+            invalidated = False
+        return {
+            "cautions": [row["title"] for row in brief["cards"]],
+            "titles": [row["title"] for row in menu["topics"]],
+            "title_page_bodies": len(menu["cards"]),
+            "selected": [row["title"] for row in reply["cards"]],
+            "opt_out": refusal["mode"],
+            "old_reference_rejected": invalidated,
+        }
+
+
 def run():
     with tempfile.TemporaryDirectory(prefix="zhixing-") as name:
         root = Path(name)
@@ -115,6 +169,7 @@ def run():
             report = {
                 "fixture": True,
                 "profile": "demo-v1",
+                "focus": _focus_replay(root),
                 "retrieval": {
                     "query": _PROBE,
                     "before": before,
@@ -130,6 +185,11 @@ def run():
                 "events": [r["operation"] for r in reversed(agent.history(100))],
             }
     checks = {
+        "focus": report["focus"]["cautions"] == ["Delivery approval"]
+        and report["focus"]["title_page_bodies"] == 0
+        and report["focus"]["selected"] == ["Resume a job"],
+        "opt_out": report["focus"]["opt_out"] == "no_history",
+        "revision": report["focus"]["old_reference_rejected"],
         "freeze": [row["policy"] for row in timeline] == [0, 0, 0, 0, 1],
         "fresh_gain": before == [] and after == ["resume"] and len(evidence["fresh_gains"]) == 2,
         "abstention": unrelated == [] and len(evidence["negative_controls"]) == 1,
@@ -147,6 +207,7 @@ def summary(report):
     return "\n".join(
         [
             "ZhiXing Habitat  /  offline demo  /  synthetic data",
+            "  NEW CHAT     Cautions first. One selected card. Old reference refused.",
             "",
             f'  NEW WORD     "{r["query"]}"  none -> {r["after"][0]} -> none',
             f"  REPLAY       {len(r['evidence']['fresh_gains'])} new hits, 1 correct abstention",

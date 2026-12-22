@@ -6,6 +6,7 @@ import json
 
 from . import accelerator
 from .catalog import Catalog, _public
+from .focus import opted_out, select
 from .retrieval import Index, Sample, compare, evaluate, propose
 from .store import HabitatError, dump, identifier, number, string
 
@@ -30,8 +31,29 @@ class Learning(Catalog):
         query = string(query, "query", 500)
         number(limit, "limit", 1, 8)
         number(budget, "budget", 80, 4000)
+        if opted_out(query):
+            return {
+                "mode": "no_history",
+                "cards": [],
+                "omitted": 0,
+                "characters": 2,
+                "advisory_only": True,
+                "engine": "none",
+                "policy": 0,
+            }
         with self._transaction():
             s, cards, excluded = self._scope()
+            if query.startswith(("@brief", "@topics", "@read:")):
+                return {
+                    "epoch": s["epoch"],
+                    "policy": 0,
+                    "profile": s["profile"],
+                    "engine": "selected",
+                    "omitted": 0,
+                    "excluded": len(excluded),
+                    "advisory_only": True,
+                    **select(self.identity, s["epoch"], cards, query, budget),
+                }
             tested = (limit, budget) == (3, 900)
             rules = [json.loads(p["change"]) for p in self._chain(s)] if tested else []
             (keys, omitted), engine = accelerator.select(
@@ -214,6 +236,10 @@ class Learning(Catalog):
         }
 
     def _observe(self, s, index, *, case, split, query, want):
+        if isinstance(query, str) and (
+            query.strip().startswith(("@brief", "@topics", "@read:")) or opted_out(query)
+        ):
+            raise HabitatError("do not label a selection or opt-out request")
         identifier(case, "case")
         if split not in ("teach", "check"):
             raise HabitatError("split must be teach or check")

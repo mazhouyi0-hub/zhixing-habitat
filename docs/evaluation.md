@@ -1,5 +1,28 @@
 # How to test Habitat
 
+## Spoken questions
+
+**Experimental 0.2.0.** We tested one local corpus of seven curated topics. One independent agent saw short titles, tags and a shuffled batch of synthetic Mandarin questions. It could pick one topic or abstain. It did not receive the expected answers or card bodies. The evaluator then resolved its choices against the scoped records. The baseline was direct lexical retrieval over the same questions and cards. The comparison adds agent judgment. It does **not** establish an improvement in the lexical ranker alone.
+
+| Split | Relevant questions | Raw first hit | Guided choice | Unrelated questions | Raw abstention | Guided abstention |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Existing regression cases | 21 | 12 | 21 | 8 | 5 | 8 |
+| A | 35 | 13 | 35 | 21 | 12 | 21 |
+| B | 42 | 15 | 42 | 21 | 17 | 21 |
+| C | 56 | 22 | 56 | 28 | 16 | 28 |
+| D | 49 | 19 | 48 | 28 | 17 | 28 |
+| E, previously unseen | 35 | 15 | 35 | 21 | 14 | 21 |
+| Total | 238 | 96 | 237 | 127 | 81 | 127 |
+
+What the numbers cover:
+
+- A–D informed earlier unsuccessful dictionary experiments. Treat them as regression evidence. E was held out from that tuning. The agent answered in one batch, not 365 independent conversations. The single missed positive concerned a usability regression after a client update.
+- On the original workstation, replaying the fixed choices through a separate companion Wiki returned 203 excerpts, 34 source-only pointers and 128 abstentions. A pointer still needed verification. The public package selects curated cards, not private Wiki files. No private card deck, workspace index or transcript ships here.
+- One paired offline exercise compared a complete background brief with a focused safety brief. Both agents finished five tasks without mid-task help. One blinded judge scored both four-shot written storyboards 9/10. This small test covers written planning and decision behavior, not final video quality or long-term autonomy.
+- These historical checks used the staged title selector. The public release has separate package tests. The offline demo has scripted choices and cannot reproduce the agent-judgment benchmark. The private evaluation corpus is not distributed. No claim is made for unrelated domains, other models, automatic memory inheritance, production cost, token savings or revenue.
+
+To repeat the method on your own material, freeze a card set, profile and acceptance criteria. Have one person or agent create labeled paraphrases and plausible negatives. Give a separate agent only shuffled prompts and the current title list. Record choices *before* revealing labels. Score exact first hits and correct abstentions separately against ordinary recall. Include cases where the safer result is no match. Then verify the actual referenced evidence, obsolete versions, cross-project attempts, time, workload and finished output. Keep additional fresh holdouts for every tuning round.
+
 ## Claims you can falsify
 
 | Hypothesis | Procedure | Failure |
@@ -12,7 +35,7 @@
 
 ## Local timing, with a counterexample
 
-One Windows x64 run on Python 3.13.5, generated cards, no LLM or remote calls. Each size uses the same sequence in a plain and automatic workspace. The order alternates. All 69 queries per size returned equivalent results after removing the engine identifier. The first five queries are excluded from the timing columns. Numbers are **microseconds per Python API call**, not tokens, CLI startup, total work time or a performance guarantee.
+Historical v0.1.0 run on Windows x64 and Python 3.13.5, generated cards, no LLM or remote calls. Each size uses the same sequence in a plain and automatic workspace. The order alternates. All 69 queries per size returned equivalent results after removing the engine identifier. The first five queries are excluded from the timing columns. Numbers are **microseconds per Python API call**, not tokens, CLI startup, total work time or a performance guarantee.
 
 | Searchable cards | Plain median | Automatic median | Plain mean | Automatic mean | Plan after calibration |
 | ---: | ---: | ---: | ---: | ---: | --- |

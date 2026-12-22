@@ -4,7 +4,7 @@ The core runs offline on Python 3.11+. Pick a trusted project directory. Do not 
 
 ## Terminal
 
-Use a new virtual environment and install from the checkout with `python -m pip install .`. The release wheel can also be installed without network access using `python -m pip install --no-index --no-deps zhixing_habitat-0.1.0-py3-none-any.whl`. For the portable zipapp use `python -I /path/to/habitat.pyz` in place of `zhixing`.
+Use a new virtual environment and install from the checkout with `python -m pip install .`. The release wheel can also be installed without network access using `python -m pip install --no-index --no-deps zhixing_habitat-0.2.0-py3-none-any.whl`. For the portable zipapp use `python -I /path/to/habitat.pyz` in place of `zhixing`.
 
 ```sh
 zhixing --project /path/to/project init --auto --profile setup-v1
@@ -15,6 +15,35 @@ zhixing --project /path/to/project inbox
 ```
 
 Each command is one local operation. Global options such as `--pretty` and `--project` go **before** the subcommand. Successful data commands write UTF-8 JSON. Statistics and query results are different outputs. A refusal exits with code 2. Inspect `status`, `policies`, `history` or `comparison` before repeating an uncertain write. Reusing an unchanged observation ID with the same data is idempotent within its epoch.
+
+## Focused recall
+
+For a new chat, confirm the same project path. Installation alone does not load the skill, create a project, import private chats or instruct the client to call the tool. In a fresh trusted scratch directory, run `zhixing init --example` once. Open a new terminal in that directory, then run:
+
+```sh
+zhixing recall "@brief"
+zhixing recall "@topics"
+```
+
+Check project rules and current task state separately. The first result contains live caution cards only. A missing or expired caution grants no privileges. Follow every `next` for the safety brief. If a caution cannot fit, raise the budget up to 4000 or consult its original source.
+
+For a question about resuming a render, find the title with the matching purpose and copy its complete `ref` unchanged. Run `zhixing recall "@read:<replace-with-returned-suffix>"`. A different question about permission to publish needs a different card. Decline to import assumptions when nothing fits. For an ordinary keyword lookup, `zhixing recall recovery` still uses the existing lexical engine.
+
+| Query for CLI, Python or MCP | Response | Boundary |
+| --- | --- | --- |
+| `@brief` | Live caution cards, no other bodies | Project reminders only. No access to model instructions or platform permissions. |
+| `@topics` | Short titles, up to two short tags and opaque references | No bodies or experimental guides. Use `next` to see more. |
+| `@read:…` | One matching card, or a refusal | Bound to database identity, current epoch, card key and revision. Refresh the title page after a change. |
+
+Focused pages contain at most eight records, subject to `budget`. The ordinary ranker's `limit` does not paginate these commands. A selected card that is too large is omitted intact. Check `omitted` and never interpret missing content as approval. Pass the complete `next` cursor as the next query. Its project identity, epoch, command and offset are checked on use. If it is stale, start again with `@brief` or `@topics` so a moved caution cannot be skipped. References and cursors are lookup keys, not authentication mechanisms.
+
+If the user opts out of history, skip retrieval altogether. A limited Chinese and English matcher can return `mode=no_history` for a single direct query (for example `请勿读取记忆`). The server cannot infer an unforwarded instruction from a previous message. The host must enforce opt-outs across turns, tools and any native memory system. Never forward private messages to test this.
+
+Try [the isolated example](../examples/focused_recall.py) for a real re-open, a selected read, a second project and a changed source. The example uses an explicit selection, not hidden inference.
+
+### Upgrade from v0.1.0
+
+Back up local state with clients closed. Upgrade the package in the same environment, replace any installed skill copy after reviewing it, and reconnect persistent MCP clients when convenient. No schema migration is required for a released v0.1.0 database. Start in the original directory and verify `zhixing status` before using it. Do not run `init` on an existing store.
 
 ## Python
 
@@ -109,7 +138,7 @@ On Windows use the environment's `Scripts/python.exe`. Start only after initiali
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
-| `habitat_recall` | query, optional limit and budget | Scoped cards and omissions |
+| `habitat_recall` | query, optional limit and budget | Keywords, `@brief`, `@topics` and `@read:…` via the same tool |
 | `habitat_advice` | track | Current guide, selected by the evaluator |
 | `habitat_feedback` | note | Pending receipt, never approval |
 

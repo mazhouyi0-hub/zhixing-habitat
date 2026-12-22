@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhixing-habitat"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local memory and evidence-gated adaptation for agents, with replay and rollback."
 authors = [{name = "ZhiXing Habitat contributors"}]
 readme = "README.md"

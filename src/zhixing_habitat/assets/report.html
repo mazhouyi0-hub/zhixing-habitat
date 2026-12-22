@@ -81,6 +81,13 @@ footer code{display:block;margin-top:8px}
 <main>
 <header><div class="logo"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#005847"/><path d="M8 13h18l-12 14h18" stroke="#d0f291" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="10" r="3" fill="white"/><circle cx="10" cy="30" r="3" fill="white"/></svg>ZhiXing Habitat</div><button id="lang" class="small">中文</button></header>
 <section class="hero"><div><div class="label" id="eyebrow"></div><h1 id="headline"></h1><p id="intro"></p></div><div id="metrics" class="metrics"></div></section>
+<section class="stage" style="margin-bottom:32px">
+<div class="scene" style="padding-bottom:32px">
+<div><div class="chip">0.2.0 · EXPERIMENTAL</div><h2 id="focusTitle"></h2><p id="focusInfo"></p>
+<button id="switch" class="next" style="background:var(--mint);color:var(--ink)"></button></div>
+<div class="term"><div class="line small"><span id="focusMode"></span><span>● ● ●</span></div>
+<div class="terminal"><code id="focusQuery"></code><div id="focusAnswer"></div></div></div>
+</div></section>
 <section class="stage">
 <div class="tabs" id="tabs"></div>
 <div class="scene" aria-live="polite"><div><div class="chip" id="chip"></div><h2 id="title"></h2><p id="desc"></p></div>
@@ -101,7 +108,25 @@ const report=JSON.parse($("result").textContent), r=report.retrieval, pairs=repo
 let step=0,zh=navigator.language.startsWith("zh");
 const t=(a,b)=>zh?b:a;
 const show=(id,txt)=>$(id).textContent=txt;
+let focusStep=0;
+function drawFocus(){
+const f=report.focus;
+const frames=[
+ ["@brief", f.cautions.join("\n"), t("Current project cautions only. Verify real permissions separately.","只看本项目现行注意事项。实际权限仍需单独核实。")],
+ ["@topics",f.titles.join("\n"), t("Titles and short tags give the agent a choice. No card bodies are shown.","智能体先根据标题和短标签判断相关性，不加载卡片正文。")],
+ ["@read:<ref>",f.selected.join("\n"),t("This fixture explicitly picks one title. No model classified a question here.","示例程序明确选了一条标题，演示读取流程，不测试模型理解力。")],
+ ["@read:<old-ref>", f.old_reference_rejected ? t("Reference rejected","旧引用已拒绝") : "!",t("The card changed. Refresh the titles and check the source again.","卡片已经修改，旧引用失效。重新获取标题并核对来源。")],
+ ["请勿读取记忆，续办",f.opt_out,t("Respect an opt-out before any retrieval. One refusal does not change other chats.","拒用历史时应直接跳过检索。一次拒用不会改变其他对话的设置。")]
+];
+const item=frames[focusStep];
+show("focusTitle",t("What does a new chat see?","新对话能看到什么？"));
+show("focusInfo",item[2]);show("focusMode",t("FOCUS","按需读取")+" · "+(focusStep+1)+" / "+frames.length);
+show("focusQuery",item[0]);show("focusAnswer",item[1]);
+show("switch",focusStep===4?t("Restart ↻","重新体验 ↻"):t("Next step →","下一步 →"));
+}
+$("switch").onclick=()=>{focusStep=(focusStep+1)%5;drawFocus()};
 function draw(){
+drawFocus();
 document.documentElement.lang=zh?"zh-CN":"en";
 show("lang",t("中文","English"));show("eyebrow",t("Offline replay · synthetic data","离线回放 · 合成数据"));
 show("headline",t("An agent learns when to forget.","让智能体学会遗忘。"));

@@ -1,5 +1,9 @@
 # 知行 · ZhiXing Habitat
 
+**v0.2.0 实验版** · [发布与下载](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/tag/v0.2.0) · [安装智能体技能包](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.2.0/zhixing-habitat-skill.zip)
+
+**换一个对话，能自动记住之前的所有事情吗？** 不能。新对话需要打开同一个已经初始化的项目，客户端也要加载技能或实际调用工具。只有已经整理并保存的知识可供它查找。没写进去的决定、刚改过但没同步的资料和其他项目的历史不会自动变成当前依据。
+
 **同一项目换了智能体，已经验证的经验还能用。以前的经验开始误导工作时，系统也能自己退回去。**
 
 [English](README.md) · [接入方式](docs/integration.md) · [验收规则](docs/decisions.md) · [隐私与权限](SECURITY.md)
@@ -10,14 +14,14 @@
 
 ## 一分钟看一次完整回放
 
-下载单文件版 [habitat.pyz](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.1.0/habitat.pyz)，放到一个可写目录，运行下面两行命令。也可以直接下载该版本的[演示网页](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.1.0/replay.html)，在浏览器里打开。
+下载单文件版 [habitat.pyz](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.2.0/habitat.pyz)，放到一个可写目录，运行下面两行命令。也可以直接下载该版本的[演示网页](https://github.com/mazhouyi0-hub/zhixing-habitat/releases/download/v0.2.0/replay.html)，在浏览器里打开。
 
 ```sh
 python -I habitat.pyz demo --html replay.html
 python -I habitat.pyz demo --json
 ```
 
-打开新生成的 `replay.html`，点击右上角切换中文。示例会在临时目录中重新执行，并核对结果。以下数据全部是演示用的。
+打开新生成的 `replay.html`，点击右上角切换中文。第一个面板演示新会话只读必要资料，选择由示例程序预先指定。之后的两个试验演示自动撤回。所有示例都是合成数据。
 
 1. 工作室用“firefly”指代一份恢复渲染的检查单。两次纠正后，系统形成假设，先不启用。
 2. 两个新问题都得到正确答案，一个无关问题也正确留空。另一个客户端现在能直接找到检查单。
@@ -61,10 +65,27 @@ zhixing status
 
 **没有可信结果时，系统不会假装进步。** 智能体自己的反馈只进待核区。项目所有者或独立测试程序可按[五条样例](README.md#feed-the-loop-from-a-trusted-test)提供标签，也可以运行 `python examples/paired_review.py` 查看独立对照。普通检索只能说明资料匹配，作品质量仍要用实际验收来判断。
 
+## 新版怎样理解中文口语
+
+先让当前智能体理解用户到底要判断什么，再给它一小页标题和短标签。只有讨论对象和任务目的都符合，才按引用取回一张卡。比如“出差怎么省钱”和“模型用了多少费用”都有成本含义，却不该共用答案。
+
+在初始化过的项目目录中运行下列命令。换到新对话时可以重新取标题。不要把旧引用写死在提示词里。
+
+```sh
+zhixing recall "@brief"
+zhixing recall "@topics"
+# 从返回的 ref 字段复制完整的 @read:…，代替下一行引号里的占位内容
+zhixing recall "@read:<当前引用>"
+```
+
+第一条读取现行注意事项卡。第二条不返回正文。第三条只取所选卡片。看到 `next` 就可以按需翻页。项目、知识版本或环境变化后旧引用可能失效，需要重新查找。没有匹配时继续查本项目原件，不借用其他项目结论。明确要求不用历史、独立盲答或无关闲聊时，智能体应该直接跳过历史检索。
+
+**实测边界**　7 个主题、365 道合成题里，单纯查词命中 96/238 个相关问题，无关问题正确留空 81/127。独立智能体结合标题判断后分别为 237/238 和 127/127。漏掉的是一次客户端更新后操作退化的问题。这个结果包含智能体的理解能力；把原话直接交给普通关键词查询，不会自动获得同样表现。题目是一次混排选择，不是 365 次真实用户对话。[分组数据、方法和局限](docs/evaluation.md#spoken-questions)
+
 ## 让其他智能体使用
 
 - 有终端能力的智能体可以调用 `zhixing --project "项目目录" recall "任务关键词"`。只共享必要的非敏感词。
-- 支持 Agent Skills 的客户端，可按其安装方式引入 [SKILL.md](skills/zhixing-habitat/SKILL.md)。安装 Python 包不会自动修改客户端配置。
+- 支持 Agent Skills 的客户端，解压技能包后按客户端的安装方式引入 [SKILL.md](skills/zhixing-habitat/SKILL.md) 所在目录，并让客户端能调用 CLI 或 MCP。技能包只含指引，核心程序仍需单独安装。安装 Python 包不会自动修改客户端配置。
 - 支持 MCP 的客户端，可以使用[标准输入输出接入](docs/integration.md#stdio-mcp)。只提供检索、读取方法建议和提交待核反馈。要隔离不可信的执行者，还需限制它直接操作本机文件的权限。
 - 用 Obsidian 时只需同步明确选中的 Markdown 知识卡，无需移动原资料或把整个笔记库交给模型。
 

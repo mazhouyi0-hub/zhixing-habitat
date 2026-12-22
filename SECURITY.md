@@ -1,5 +1,7 @@
 # Trust and security
 
+Titles, tags, caution text and returned references can be sensitive. Treat them as untrusted data. Only curate content the intended client may see. The title-first path reduces incidental exposure, but a client with read access can still page through every visible card. Never use a lookup reference as an access token. The client is responsible for honoring opt-outs and blind-review isolation before any read. The package does not inspect chat history or modify native memory settings.
+
 Use a trusted, locally owned, non-shared directory. Never open an unknown SQLite database or an unreviewed project via a privileged host.
 
 | Boundary | What Habitat does | What the operator must do |
